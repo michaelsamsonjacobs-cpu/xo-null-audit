@@ -1,0 +1,71 @@
+{
+  "timestamp_utc": "2026-12-14T06:51:33Z",
+  "status": "OK",
+  "wall_s": 640.8,
+  "meta": {
+    "proposal_id": "2736",
+    "parent_obs_id": "jw02736-o001_t001_nircam_clear-f277w",
+    "target_name": "SMACS-J0723.3-7327",
+    "filter": "F277W",
+    "detector": "nrcalong",
+    "n_frames": 8,
+    "ra_deg": 110.8274,
+    "dec_deg": -73.4547,
+    "cal_ver": "3.0.0",
+    "exptime_s": 837.468,
+    "span_hr": 1.795,
+    "filenames": [
+      "jw02736001001_02101_00001_nrcalong_cal.fits",
+      "jw02736001001_02101_00002_nrcalong_cal.fits",
+      "jw02736001001_02101_00003_nrcalong_cal.fits",
+      "jw02736001001_02101_00004_nrcalong_cal.fits",
+      "jw02736001001_02101_00005_nrcalong_cal.fits",
+      "jw02736001001_02101_00006_nrcalong_cal.fits",
+      "jw02736001001_02101_00007_nrcalong_cal.fits",
+      "jw02736001001_02101_00008_nrcalong_cal.fits"
+    ]
+  },
+  "cube_file": "jwst_pid2736_nrcalong_512x8.npz",
+  "cube_sha256_16": "8a9f9e70097cb2fe",
+  "dq_stats": {
+    "total_pixels": 2097152,
+    "bad_dq1_DO_NOT_USE": 13677,
+    "sat_dq2_SATURATED": 3157,
+    "jump_dq4_JUMP_DET": 287124,
+    "jump_frac_pct": 13.69
+  },
+  "n_perms": 50,
+  "max_abs_tau": 0.3,
+  "audits": {
+    "JWST_SCI_DQ1_standard": {
+      "real_max": 7.6336,
+      "real_ge6": 122,
+      "neg_ge6": 0,
+      "scr_ge6_mean": 114.22,
+      "scr_ge6_std": 54.9,
+      "scr_over_neg_ge6": null,
+      "own_p95": 8.0125,
+      "real_passes_p95": false
+    },
+    "JWST_SCI_unmasked_raw": {
+      "real_max": 7.6336,
+      "real_ge6": 122,
+      "neg_ge6": 0,
+      "scr_ge6_mean": 114.22,
+      "scr_ge6_std": 54.9,
+      "scr_over_neg_ge6": null,
+      "own_p95": 8.0125,
+      "real_passes_p95": false
+    },
+    "JWST_SCI_DQ124_jump_masked": {
+      "real_max": 7.9012,
+      "real_ge6": 375,
+      "neg_ge6": 0,
+      "scr_ge6_mean": 600.8,
+      "scr_ge6_std": 178.47,
+      "scr_over_neg_ge6": null,
+      "own_p95": 8.5914,
+      "real_passes_p95": false
+    }
+  }
+}

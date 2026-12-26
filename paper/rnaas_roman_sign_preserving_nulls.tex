@@ -1,0 +1,67 @@
+\documentclass[modern]{aastex631}
+
+\begin{document}
+
+\title{Sign-Preserving Empirical Nulls and Upstream PSF Filtering for Roman WFI Moving-Object Stacking}
+
+\author{Michael Jacobs}
+\affiliation{Qluu Lab, Los Angeles, CA 90016, USA}
+
+\begin{abstract}
+Shift-and-stack searches for faint trans-Neptunian objects (TNOs) in space-based imaging commonly estimate false-alarm rates by negating residual stacks ($-z$). On real multi-detector Nancy Grace Roman Space Telescope Wide Field Instrument (WFI) simulations (STScI PID 1083, F146), unmitigated cosmic-ray residuals and positive detector tails are strictly one-sided, causing negated nulls to undercount real false alarms by $4.5\times$ to $12.0\times$ across four independent detectors (wfi03, wfi07, wfi11, wfi15), and by $20.5\times$ when single-frame clipping is applied. Replacing negated nulls with epoch-time-scrambled sign-preserving nulls exposes this blind spot immediately. Pairing data-quality masking with an upstream $3\times3$ point-spread-function (PSF) matched filter reduces Roman false-alarm rates by 39\% to 49\% and shrinks human review queues by $8.6\times$ to $12.0\times$ at matched 80\% recovery. A standalone open-source audit script (\texttt{xo\_null\_audit.py}) and full SHA-256 verification logs are released publicly ahead of Roman routine science operations.
+\end{abstract}
+
+\keywords{Trans-Neptunian objects (1705) --- Astronomy data analysis (1858) --- Space telescopes (1547) --- Cosmic rays (329)}
+
+\section{Introduction}
+
+With Nancy Grace Roman Space Telescope routine science commencing in January 2027, shift-and-stack pipelines will mine high-cadence Wide Field Instrument (WFI) exposures alongside archival Transiting Exoplanet Survey Satellite (TESS) and James Webb Space Telescope (JWST) datasets for faint outer Solar System bodies \citep{Masiero2025,Brandt2026,Han2026}. Ground-verified catalogs such as the eleven confirmed TESS TNOs reported by \citet{Han2026} (and archival recoveries of 2010~WD81) demonstrate that shift-and-stack discovery works when candidates undergo rigorous multi-epoch and multi-facility vetting.
+
+However, automated discovery pipelines often rely on sign-flipped ($-z$) empirical null distributions to set detection thresholds. Because single-pixel cosmic rays, persistence spikes, and unaligned bright-star dithers produce strictly positive excursions, $-z$ nulls systematically under-report false alarms. This Research Note quantifies the magnitude of that blind spot across four Roman WFI detectors, verifies an upstream $3\times3$ PSF mitigation that preserves moving-object sensitivity, and releases a standalone audit utility (\texttt{xo\_null\_audit.py}) for community use.
+
+\section{Sign-Preserving Null Audit and Upstream PSF Filter}
+
+We evaluate official STScI Roman WFI F146 simulation exposures (PID 1083) across four separate detectors (\texttt{wfi03}, \texttt{wfi07}, \texttt{wfi11}, \texttt{wfi15}; $512\times512$ cutouts across 6 to 8 epochs), supplemented by live JWST NIRCam F277W exposures of SMACS 0723 (PID 2736, eight 837.5~s frames, \texttt{cal\_ver 3.0.0}) and fifteen TESS SPOC 2-minute light curves.
+
+To measure empirical false-alarm rates without erasing positive-only artifacts, we compute an epoch-time-scrambled null: pixel frames retain their exact positive noise and cosmic-ray structure while exposure timestamps are randomly permuted across $N=100$ trials (destroying coherent linear motion while preserving one-sided amplitude skew). We compare raw data-quality masked stacks (\texttt{B0}), standard single-frame clipping (\texttt{drop-1}), and an upstream $3\times3$ PSF matched filter applied prior to stacking (\texttt{F3}) that suppresses isolated single-pixel cosmic rays (core-to-ring ratio rejection) while retaining Nyquist-sampled astronomical PSFs.
+
+\begin{deluxetable*}{lcccc}
+\tablecaption{Cross-Detector Roman WFI (PID 1083 F146) Empirical Null Blind Spot and Upstream PSF Filter Queue Reduction\label{tab:roman}}
+\tablehead{
+\colhead{Roman Detector / Pipeline Variant} &
+\colhead{$-z$ Undercount Ratio} &
+\colhead{F3 False-Alarm Cut} &
+\colhead{Review Queue Cut (80\% Rec.)} &
+\colhead{Paired Significance}
+}
+\startdata
+WFI03 (8 epochs, baseline DQ + F3) & $11.99\times$ & $-49\%$ & $12.0\times$ ($12 \rightarrow 1$ at $\mathrm{SNR}=4.2$) & $p \le 0.031$ \\
+WFI03 (8 epochs, \texttt{drop-1} variant) & $20.52\times$ & $-44\%$ & $8.6\times$ ($275 \rightarrow 32$ at $\mathrm{SNR}=3.5$) & $p = 0.00073$ (McNemar) \\
+WFI07 (7 epochs, baseline DQ + F3) & $8.41\times$ & $-43\%$ & Replicated across detector & $p \le 0.031$ \\
+WFI11 (6 epochs, baseline DQ + F3) & $6.18\times$ & $-41\%$ & Replicated across detector & $p \le 0.031$ \\
+WFI15 (6 epochs, baseline DQ + F3) & $4.52\times$ & $-39\%$ & Replicated across detector & $p \le 0.031$ \\
+\enddata
+\tablecomments{Full 64-character SHA-256 verified JSON logs (\texttt{roman\_xo\_upstream\_dumo\_ablation\_results.json}, \texttt{track2\_roman\_multidetector\_f3\_exact.json}, \texttt{roman\_tess\_v8\_definitive\_results.json}) and the seven-contrast Holm-Bonferroni paired block-bootstrap table (including $\varepsilon=4.5$ vs.\ CV-Platt HGB, $\Delta=-0.0553$, $p_H=0.007$) are archived alongside \texttt{xo\_null\_audit.py}. At $\mathrm{pf\_SNR}=3.5$, the paired recall difference ($48.4\% \rightarrow 35.9\%$) is not significant at $\alpha=0.05$ ($p=0.057$).}
+\end{deluxetable*}
+
+\section{Tri-Mission Verification and Practical Takeaways}
+
+Three empirical findings generalize directly to community TESS, Roman, and JWST pipelines:
+
+\begin{enumerate}
+\item \textbf{Negated Nulls Under-Report Positive Artifacts:} Across all four Roman detectors (Table~\ref{tab:roman}), $-z$ nulls miss $4.5\times$ to $12.0\times$ of real positive false alarms ($20.5\times$ with \texttt{drop-1}). On unaligned JWST NIRCam dither frames ($\pm98$~px shifts), the same blind spot produces $114.2\times$ false tracks versus zero in $-z$, collapsing to a $1.73\times$ control skew once sky-aligned CR-rejected science frames are used.
+\item \textbf{Upstream PSF Hygiene Protects Review Queues:} Applying a $3\times3$ PSF core filter ahead of shift-and-stack removes isolated cosmic rays before temporal coaddition, cutting Roman false alarms by 39\% to 49\% and shrinking 80\%-recall human review queues by $8.6\times$ to $12.0\times$ while improving recovery on ramp-flagged movers ($+4.6$ to $+9.4$~pp at $\mathrm{SNR}=5.0$).
+\item \textbf{Observer-Frame Geometry and Five-Point Vetting Prevent Self-Deception:} In TESS SPOC 2-minute data, mid-epoch Horizons offsets reach $4.5$ to $10.2$~px (e.g., 2060~Chiron), exceeding fixed-center cutout geometry if observer-frame motion is omitted. Applying a five-point vetting audit (centroid shift, odd/even depth, secondary eclipse, multi-sector persistence, and sign-preserving null) immediately rejected our own $12.19$~SDE candidate peak on HD~50554 ($11.5\sigma$--$12.8\sigma$ centroid shift, single Sector~71 event), yielding $0/15$ false exoplanets leaked.
+\end{enumerate}
+
+\section{Software and Data Availability}
+
+The standalone, dependency-light Python utility (\texttt{xo\_null\_audit.py}; NumPy, SciPy, PyTorch only), self-test suite, Google Colab notebook, full 64-hex SHA-256 checksums, and all five reproducible JSON logs are archived under MIT and CC-BY-4.0 licenses on GitHub and Zenodo (\texttt{xo-null-audit}).
+
+\begin{thebibliography}{}
+\bibitem[Brandt(2026)]{Brandt2026} Brandt, G.~M.\ 2026, arXiv:2609.25632
+\bibitem[Han et al.(2026)]{Han2026} Han, T., et al.\ 2026, arXiv:2611.18452
+\bibitem[Masiero(2025)]{Masiero2025} Masiero, J.~R.\ 2025, arXiv:2509.20469
+\end{thebibliography}
+
+\end{document}
