@@ -4,9 +4,9 @@
 **License:** MIT (code) / CC-BY-4.0 (papers & evaluation logs)
 **Interactive Brief:** [michaelsamsonjacobs-cpu.github.io/xo-null-audit](https://michaelsamsonjacobs-cpu.github.io/xo-null-audit/)
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/michaelsamsonjacobs-cpu/xo-null-audit/blob/main/xo_null_audit_colab_demo.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/michaelsamsonjacobs-cpu/xo-null-audit/blob/main/xo_null_audit_colab_demo.ipynb) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25668122.svg)](https://doi.org/10.5281/zenodo.25668122)
 
-![xo-null-audit verified tri-mission results across Roman WFI F146 and JWST NIRCam F277W](assets/xo_null_audit_hero_figure.png)
+![xo-null-audit verified tri-mission results across Roman WFI F146 and JWST NIRCam F277W](https://michaelsamsonjacobs-cpu.github.io/xo-null-audit/assets/xo_null_audit_hero_figure.png)
 
 A lightweight, dependency-minimal open-science audit utility and tri-mission evaluation archive helping astronomers and data scientists catch one-sided false alarms and shrink human review queues when mining NASA TESS, Nancy Grace Roman Space Telescope (WFI), and JWST (NIRCam) datasets.
 
@@ -60,4 +60,4 @@ af07e386f5de6ab548b8dbb4a21c010c6df2744a98f80b76892a58d07db42345  paper/TriMissi
 
 If you use `xo_null_audit.py` or the archived Roman/TESS/JWST empirical null benchmarks, please cite:
 
-> Jacobs, M. (2026). *xo-null-audit: Sign-Preserving Empirical Nulls and Upstream PSF Filtering for Roman WFI, TESS, and JWST Moving-Object Stacking* (v1.0.0). Qluu Lab. https://github.com/michaelsamsonjacobs-cpu/xo-null-audit
+> Jacobs, M. (2026). *xo-null-audit: Sign-Preserving Empirical Nulls and Upstream PSF Filtering for Roman WFI, TESS, and JWST Moving-Object Stacking* (v1.0.1). Qluu Lab. Zenodo. https://doi.org/10.5281/zenodo.25668122 (Concept DOI: https://doi.org/10.5281/zenodo.25668121)
