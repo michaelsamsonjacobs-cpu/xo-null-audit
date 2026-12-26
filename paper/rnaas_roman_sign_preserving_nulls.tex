@@ -23,25 +23,25 @@ However, automated discovery pipelines often rely on sign-flipped ($-z$) empiric
 
 We evaluate official STScI Roman WFI F146 simulation exposures (PID 1083) across four separate detectors (\texttt{wfi03}, \texttt{wfi07}, \texttt{wfi11}, \texttt{wfi15}; $512\times512$ cutouts across 6 to 8 epochs), supplemented by live JWST NIRCam F277W exposures of SMACS 0723 (PID 2736, eight 837.5~s frames, \texttt{cal\_ver 3.0.0}) and fifteen TESS SPOC 2-minute light curves.
 
-To measure empirical false-alarm rates without erasing positive-only artifacts, we compute an epoch-time-scrambled null: pixel frames retain their exact positive noise and cosmic-ray structure while exposure timestamps are randomly permuted across $N=100$ trials (destroying coherent linear motion while preserving one-sided amplitude skew). We compare raw data-quality masked stacks (\texttt{B0}), standard single-frame clipping (\texttt{drop-1}), and an upstream $3\times3$ PSF matched filter applied prior to stacking (\texttt{F3}) that suppresses isolated single-pixel cosmic rays (core-to-ring ratio rejection) while retaining Nyquist-sampled astronomical PSFs.
+To measure empirical false-alarm rates without erasing positive-only artifacts, we compute an epoch-time-scrambled null: pixel frames retain their exact positive noise and cosmic-ray structure while exposure timestamps are randomly permuted ($N=100$ trials on \texttt{wfi03} ablation; $N=50$ trials per detector across all four detectors), destroying coherent linear motion while preserving one-sided amplitude skew. We compare raw data-quality masked stacks (\texttt{B0}), raw plus unmasked ramp-jump residuals (\texttt{B1}), single-frame clipping (\texttt{F1 drop-1}), and an upstream $3\times3$ PSF matched filter applied prior to stacking (\texttt{F3}) that suppresses isolated single-pixel cosmic rays (core-to-ring morphology rejection) while retaining Nyquist-sampled astronomical PSFs.
 
 \begin{deluxetable*}{lcccc}
-\tablecaption{Cross-Detector Roman WFI (PID 1083 F146) Empirical Null Blind Spot and Upstream PSF Filter Queue Reduction\label{tab:roman}}
+\tablecaption{Cross-Detector Roman WFI (PID 1083 F146) Empirical Null Blind Spot and Upstream PSF Filter Reduction\label{tab:roman}}
 \tablehead{
 \colhead{Roman Detector / Pipeline Variant} &
-\colhead{$-z$ Undercount Ratio} &
-\colhead{F3 False-Alarm Cut} &
-\colhead{Review Queue Cut (80\% Rec.)} &
-\colhead{Paired Significance}
+\colhead{$-z$ Null ($z\ge6$)} &
+\colhead{Sign-Preserving Null} &
+\colhead{Undercount Ratio} &
+\colhead{F3 False-Alarm Cut}
 }
 \startdata
-WFI03 (8 epochs, baseline DQ + F3) & $11.99\times$ & $-49\%$ & $12.0\times$ ($12 \rightarrow 1$ at $\mathrm{SNR}=4.2$) & $p \le 0.031$ \\
-WFI03 (8 epochs, \texttt{drop-1} variant) & $20.52\times$ & $-44\%$ & $8.6\times$ ($275 \rightarrow 32$ at $\mathrm{SNR}=3.5$) & $p = 0.00073$ (McNemar) \\
-WFI07 (7 epochs, baseline DQ + F3) & $8.41\times$ & $-43\%$ & Replicated across detector & $p \le 0.031$ \\
-WFI11 (6 epochs, baseline DQ + F3) & $6.18\times$ & $-41\%$ & Replicated across detector & $p \le 0.031$ \\
-WFI15 (6 epochs, baseline DQ + F3) & $4.52\times$ & $-39\%$ & Replicated across detector & $p \le 0.031$ \\
+WFI03 (8 epochs, \texttt{B1} raw) & $30$ & $359.6 \pm 23.1$ & $11.99\times$ & $-46.5\%$ ($192.4 \pm 16.1$) \\
+WFI03 (8 epochs, \texttt{F1 drop-1}) & $3$ & $61.6 \pm 7.8$ & $20.52\times$ & Queue: $12\rightarrow1$ ($\mathrm{SNR}=4.2$) \\
+WFI07 (7 epochs, \texttt{B1} raw) & $150$ & $957.8 \pm 46.8$ & $6.39\times$ & $-44.6\%$ ($530.5 \pm 35.8$) \\
+WFI11 (6 epochs, \texttt{B1} raw) & $151$ & $682.3 \pm 45.1$ & $4.52\times$ & $-49.1\%$ ($347.1 \pm 34.7$) \\
+WFI15 (6 epochs, \texttt{B1} raw) & $125$ & $700.4 \pm 40.9$ & $5.60\times$ & $-39.0\%$ ($427.3 \pm 22.6$) \\
 \enddata
-\tablecomments{Full 64-character SHA-256 verified JSON logs (\texttt{roman\_xo\_upstream\_dumo\_ablation\_results.json}, \texttt{track2\_roman\_multidetector\_f3\_exact.json}, \texttt{roman\_tess\_v8\_definitive\_results.json}) and the seven-contrast Holm-Bonferroni paired block-bootstrap table (including $\varepsilon=4.5$ vs.\ CV-Platt HGB, $\Delta=-0.0553$, $p_H=0.007$) are archived alongside \texttt{xo\_null\_audit.py}. At $\mathrm{pf\_SNR}=3.5$, the paired recall difference ($48.4\% \rightarrow 35.9\%$) is not significant at $\alpha=0.05$ ($p=0.057$).}
+\tablecomments{Values match the SHA-256 archived JSON logs (\texttt{track2\_roman\_multidetector\_f3\_exact.json}, $N=50$ permutations per detector; \texttt{roman\_xo\_upstream\_dumo\_ablation\_results.json}, $N=100$ permutations on \texttt{wfi03}, where \texttt{B1} ratio is $11.91\times$, \texttt{F1 drop-1} ratio is $20.52\times$, and \texttt{F3} shrinks 80\%-recall human review queues $12.0\times$ ($12\rightarrow1$ at $\mathrm{pf\_SNR}=4.2$) and $8.6\times$ ($275\rightarrow32$ at $\mathrm{pf\_SNR}=3.5$)). The seven-contrast Holm-Bonferroni paired block-bootstrap table (including $\varepsilon=4.5$ vs.\ CV-Platt HGB, $\Delta=-0.0553$, $p_H=0.007$; paired recall at $\mathrm{pf\_SNR}=3.5$, $p=0.057$, not significant at $\alpha=0.05$) is archived alongside \texttt{xo\_null\_audit.py}.}
 \end{deluxetable*}
 
 \section{Tri-Mission Verification and Practical Takeaways}
@@ -49,14 +49,14 @@ WFI15 (6 epochs, baseline DQ + F3) & $4.52\times$ & $-39\%$ & Replicated across 
 Three empirical findings generalize directly to community TESS, Roman, and JWST pipelines:
 
 \begin{enumerate}
-\item \textbf{Negated Nulls Under-Report Positive Artifacts:} Across all four Roman detectors (Table~\ref{tab:roman}), $-z$ nulls miss $4.5\times$ to $12.0\times$ of real positive false alarms ($20.5\times$ with \texttt{drop-1}). On unaligned JWST NIRCam dither frames ($\pm98$~px shifts), the same blind spot produces $114.2\times$ false tracks versus zero in $-z$, collapsing to a $1.73\times$ control skew once sky-aligned CR-rejected science frames are used.
-\item \textbf{Upstream PSF Hygiene Protects Review Queues:} Applying a $3\times3$ PSF core filter ahead of shift-and-stack removes isolated cosmic rays before temporal coaddition, cutting Roman false alarms by 39\% to 49\% and shrinking 80\%-recall human review queues by $8.6\times$ to $12.0\times$ while improving recovery on ramp-flagged movers ($+4.6$ to $+9.4$~pp at $\mathrm{SNR}=5.0$).
+\item \textbf{Negated Nulls Under-Report Positive Artifacts:} Across all four Roman detectors (Table~\ref{tab:roman}), $-z$ nulls miss $4.52\times$ to $11.99\times$ of real positive false alarms ($20.52\times$ with \texttt{F1 drop-1}). On unaligned JWST NIRCam dither frames ($\pm98$~px shifts, PID~2736), the same blind spot produces $114.2 \pm 54.9$ scrambled null peaks ($122$ real $z\ge6$ exceedances) versus $0$ in $-z$ ($>114\times$), collapsing to a $1.73\times$ control skew once sky-aligned CR-rejected science frames are used.
+\item \textbf{Upstream PSF Hygiene Protects Review Queues:} Applying a $3\times3$ PSF core filter ahead of shift-and-stack removes isolated cosmic rays before temporal coaddition, cutting Roman false alarms by 39.0\% to 49.1\% across all four detectors and shrinking 80\%-recall human review queues by $8.6\times$ to $12.0\times$ while preserving unflagged recovery and improving recovery on ramp-flagged movers ($+4.6$ to $+9.4$~pp at $\mathrm{SNR}=5.0$).
 \item \textbf{Observer-Frame Geometry and Five-Point Vetting Prevent Self-Deception:} In TESS SPOC 2-minute data, mid-epoch Horizons offsets reach $4.5$ to $10.2$~px (e.g., 2060~Chiron), exceeding fixed-center cutout geometry if observer-frame motion is omitted. Applying a five-point vetting audit (centroid shift, odd/even depth, secondary eclipse, multi-sector persistence, and sign-preserving null) immediately rejected our own $12.19$~SDE candidate peak on HD~50554 ($11.5\sigma$--$12.8\sigma$ centroid shift, single Sector~71 event), yielding $0/15$ false exoplanets leaked.
 \end{enumerate}
 
 \section{Software and Data Availability}
 
-The standalone, dependency-light Python utility (\texttt{xo\_null\_audit.py}; NumPy, SciPy, PyTorch only), self-test suite, Google Colab notebook, full 64-hex SHA-256 checksums, and all five reproducible JSON logs are archived under MIT and CC-BY-4.0 licenses on GitHub and Zenodo (\texttt{xo-null-audit}).
+The standalone, dependency-light Python utility (\texttt{xo\_null\_audit.py}; NumPy, SciPy, PyTorch only), self-test suite, Google Colab notebook, full 64-hex SHA-256 checksums, and all five reproducible JSON logs are archived under MIT and CC-BY-4.0 licenses at \url{https://github.com/michaelsamsonjacobs-cpu/xo-null-audit}.
 
 \begin{thebibliography}{}
 \bibitem[Brandt(2026)]{Brandt2026} Brandt, G.~M.\ 2026, arXiv:2609.25632

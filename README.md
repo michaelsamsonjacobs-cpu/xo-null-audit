@@ -2,6 +2,11 @@
 
 **Author:** Michael Jacobs, Qluu Lab (Los Angeles, CA)
 **License:** MIT (code) / CC-BY-4.0 (papers & evaluation logs)
+**Interactive Brief:** [michaelsamsonjacobs-cpu.github.io/xo-null-audit](https://michaelsamsonjacobs-cpu.github.io/xo-null-audit/)
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/michaelsamsonjacobs-cpu/xo-null-audit/blob/main/xo_null_audit_colab_demo.ipynb)
+
+![xo-null-audit verified tri-mission results across Roman WFI F146 and JWST NIRCam F277W](assets/xo_null_audit_hero_figure.png)
 
 A lightweight, dependency-minimal open-science audit utility and tri-mission evaluation archive helping astronomers and data scientists catch one-sided false alarms and shrink human review queues when mining NASA TESS, Nancy Grace Roman Space Telescope (WFI), and JWST (NIRCam) datasets.
 
@@ -9,9 +14,19 @@ A lightweight, dependency-minimal open-science audit utility and tri-mission eva
 
 ## Key Verified Findings
 
-1. **Negated (`-z`) Null Blind Spot:** Across four independent Roman WFI F146 detectors (`PID 1083`: `wfi03`, `wfi07`, `wfi11`, `wfi15`), negated `-z` empirical nulls undercount real positive false alarms by **4.5x to 12.0x** (**20.5x** under `drop-1` clipping). On unaligned JWST NIRCam F277W dithers (`PID 2736`), `-z` misses **>114x** of positive alignment spikes (`122` false tracks vs. `0`), dropping to a `1.73x` skew after sky-aligned CR-rejected calibration.
-2. **Upstream 3x3 PSF Filter (`F3`):** Applying a simple upstream 3x3 PSF core filter before shift-and-stack cuts Roman false alarms **39% to 49%** and shrinks 80%-recall review queues by **12.0x** (`12 -> 1` at `pf_SNR=4.2`) and **8.6x** (`275 -> 32` at `pf_SNR=3.5`), while improving recovery on ramp-flagged movers (`+4.6` to `+9.4 pp` at `5.0`).
-3. **Five-Point TESS Vetting:** On 15 live NASA TESS SPOC 2-minute targets, five-point vetting rejected our own `12.19 SDE` candidate peak on `HD 50554` (`11.5-12.8 sigma` centroid shift, single Sector 71 event) with `0/15` false exoplanets leaked.
+1. **Negated (`-z`) Null Blind Spot:** Across four independent Roman WFI F146 detectors (`PID 1083`: `wfi03`, `wfi07`, `wfi11`, `wfi15`), negated `-z` empirical nulls undercount real positive false alarms by **4.52x to 11.99x** (**20.52x** under `F1 drop-1` clipping). On unaligned JWST NIRCam F277W dithers (`PID 2736`), `-z` misses **>114x** of positive alignment spikes (`122` real / `114.2` scrambled null false tracks vs. `0` in `-z`), dropping to a `1.73x` skew after sky-aligned CR-rejected calibration.
+2. **Upstream 3x3 PSF Filter (`F3`):** Applying a simple upstream 3x3 PSF core filter before shift-and-stack cuts Roman false alarms **39.0% to 49.1%** across all four detectors and shrinks 80%-recall review queues by **12.0x** (`12 -> 1` at `pf_SNR=4.2`) and **8.6x** (`275 -> 32` at `pf_SNR=3.5`), while improving recovery on ramp-flagged movers (`+4.6` to `+9.4 pp` at `5.0`).
+3. **Five-Point TESS Vetting:** On 15 live NASA TESS SPOC 2-minute targets, five-point vetting caught and rejected our own `12.19 SDE` candidate peak on `HD 50554` (`11.5-12.8 sigma` centroid shift, single Sector 71 event) with `0/15` false exoplanets leaked.
+
+### Cross-Detector Roman WFI Summary (`PID 1083`, F146)
+
+| Detector / Variant | Negated `-z` (`z >= 6`) | Sign-Preserving Null | `-z` Undercount Ratio | Upstream `F3` Cut |
+|---|---:|---:|---:|---:|
+| **WFI03** (8 epochs, `B1` raw) | 30 | 359.6 +/- 23.1 | **11.99x** | **-46.5%** (192.4) |
+| **WFI03** (8 epochs, `F1 drop-1`) | 3 | 61.6 +/- 7.8 | **20.52x** | Queue: `12 -> 1` (`SNR=4.2`) |
+| **WFI07** (7 epochs, `B1` raw) | 150 | 957.8 +/- 46.8 | **6.39x** | **-44.6%** (530.5) |
+| **WFI11** (6 epochs, `B1` raw) | 151 | 682.3 +/- 45.1 | **4.52x** | **-49.1%** (347.1) |
+| **WFI15** (6 epochs, `B1` raw) | 125 | 700.4 +/- 40.9 | **5.60x** | **-39.0%** (427.3) |
 
 ## Quick Start
 
@@ -21,10 +36,6 @@ cd xo-null-audit
 pip install numpy scipy torch
 python xo_null_audit.py --self-test
 ```
-
-Or run the self-test and SHA-256 verification directly in Google Colab:
-
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/michaelsamsonjacobs-cpu/xo-null-audit/blob/main/xo_null_audit_colab_demo.ipynb)
 
 ## Repository Contents & Full 64-Hex SHA-256 Checksums
 
@@ -43,7 +54,7 @@ af07e386f5de6ab548b8dbb4a21c010c6df2744a98f80b76892a58d07db42345  paper/TriMissi
 - `data/` : All 5 verified JSON evaluation logs from Roman WFI (`PID 1083`), JWST NIRCam (`PID 2736`), and TESS SPOC.
 - `paper/TriMission_Sensor_Hygiene_Roman_TESS_JWST_v10.pdf` : Full tri-mission paper.
 - `paper/Your_Null_Is_Lying_TESS_Roman_v8_Appendix.pdf` : Full statistical proof appendix (including all 7 Holm-Bonferroni paired block-bootstrap contrasts: `eps=4.5 vs CV Platt HGB`, `delta=-0.0553`, `p_H=0.007`; `pf_SNR=3.5` paired recall `p=0.057`, not significant at `alpha=0.05`; Chiron `4.5-10.2 px` mid-epoch offset).
-- `paper/rnaas_roman_sign_preserving_nulls.tex` : Camera-ready *Research Notes of the AAS* (`RNAAS`) LaTeX submission (`1,058` words, 1 table).
+- `paper/rnaas_roman_sign_preserving_nulls.tex` : Camera-ready *Research Notes of the AAS* (`RNAAS`) LaTeX submission.
 
 ## Citation
 
