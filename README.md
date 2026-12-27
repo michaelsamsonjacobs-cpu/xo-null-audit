@@ -40,7 +40,7 @@ python xo_null_audit.py --self-test
 ## Repository Contents & Full 64-Hex SHA-256 Checksums
 
 ```text
-ef8d54031f2acc71527687929bb078856d5f1830ec6721a00498031c436d44e7  xo_null_audit.py
+11a7e85edd3cce39d8fe4df76ccfe66b7179b0caf8d43f8fc2fa6bf4fa0a9f43  xo_null_audit.py
 b8ea7d62bdcf4fa88e563090fb8e1527b36d9091a2dc80065c5ca73f5539f50c  data/roman_xo_upstream_dumo_ablation_results.json
 190f4e27abe80f708affe1663cd98f3b9bb8d519ddce8ddf0f9bd58b7bd9beb3  data/track2_roman_multidetector_f3_exact.json
 bab23c24574533937cf34114fd930691b6b9d9a6b5b8ad7290bd850e2da4adb2  data/track1_tess_exoplanet_xo_vetting.json

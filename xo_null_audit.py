@@ -544,7 +544,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         parser.print_help()
         return 1
 
-    z = np.load(args.npz_path, allow_pickle=True)
+    z = np.load(args.npz_path, allow_pickle=False)
     data = np.asarray(z["data"], dtype=np.float32)
     times_mjd = np.asarray(z["times_mjd"], dtype=np.float64)
     dq = np.asarray(z["dq"], dtype=np.uint32) if "dq" in z else None
